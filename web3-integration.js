@@ -56,8 +56,8 @@ function updateWalletUI() {
     const walletBtn = document.getElementById("walletBtn");
     if (!walletBtn) return;
 
-    walletBtn.innerText =
-        `✅ ${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+    walletBtn.innerText = "✅ Wallet Connected";
+
     walletBtn.disabled = true;
 }
 
@@ -177,6 +177,7 @@ window.addEventListener("load", async () => {
         await window.connectWallet();
     }
 });
+
 
 
 
