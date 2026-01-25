@@ -1,3 +1,7 @@
+// 🔥 FORCE GLOBAL DEMO MODE
+window.DEMO_MODE = true;
+console.warn("🔥 DEMO MODE IS ENABLED (global)");
+
 /*************************************************
  * PharmChain – Web3 Configuration
  * Browser-compatible (GitHub Pages / Live Server)
@@ -76,3 +80,4 @@ let registeredDrugs = JSON.parse(localStorage.getItem("drugs")) || [];
 function saveDrugs() {
     localStorage.setItem("drugs", JSON.stringify(registeredDrugs));
 }
+
