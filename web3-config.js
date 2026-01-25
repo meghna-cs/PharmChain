@@ -9,20 +9,39 @@
  * Rotate them after the hackathon.
  */
 
+// ================= RPC CONFIG =================
+
 // Alchemy – Sepolia RPC
 const ALCHEMY_API_KEY = "e8JiEWzGYs2gvV5rXN3j2";
 const SEPOLIA_RPC_URL = `https://eth-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}`;
 
-// Pinata (IPFS) – demo use only
+// ================= IPFS / PINATA =================
+
+// Pinata (demo use only)
 const PINATA_API_KEY = "b66c4c6bf77d4f9aa956";
-const PINATA_SECRET = "8c6157e9cbe3f897f4546c62a417438157c045f192e0b7a3696a72b6c831bf28";
+const PINATA_SECRET =
+    "8c6157e9cbe3f897f4546c62a417438157c045f192e0b7a3696a72b6c831bf28";
+
+// ================= DEMO MODE FLAG =================
 
 /**
- * Pre-deployed smart contract (Sepolia)
- * NOTE: This must be a Sepolia contract address
+ * ⚠️ DEMO MODE
+ * - true  → skips blockchain writes (no tx failures)
+ * - false → uses real Sepolia contract
+ */
+const DEMO_MODE = true;
+
+// ================= SMART CONTRACT =================
+
+/**
+ * NOTE:
+ * The previous address you used was a MAINNET address.
+ * That is why transactions were failing.
+ *
+ * In DEMO_MODE, this address is NOT used for writes.
  */
 const DEPLOYED_CONTRACT = {
-    address: "0x742d35Cc6634C0532925a3b844Bc9e7595f42bE1",
+    address: "0x0000000000000000000000000000000000000000", // placeholder
     abi: [
         {
             "inputs": [
@@ -49,14 +68,11 @@ const DEPLOYED_CONTRACT = {
     ]
 };
 
-/**
- * Local state (frontend-only demo)
- */
+// ================= LOCAL STORAGE =================
+
+// Frontend-only registry (demo-safe)
 let registeredDrugs = JSON.parse(localStorage.getItem("drugs")) || [];
 
-/**
- * Persist to localStorage
- */
 function saveDrugs() {
     localStorage.setItem("drugs", JSON.stringify(registeredDrugs));
 }
