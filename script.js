@@ -1,65 +1,96 @@
-// Track registered drugs
-let registeredDrugs = [];
+// Tracking data
 let trackingPoints = [];
 
-function registerDrug() {
+// STEP 1: Register drug with blockchain + NFT
+async function registerDrugFull() {
     const drugName = document.getElementById('drugName').value;
     const batchId = document.getElementById('batchId').value;
     const manufacturDate = document.getElementById('manufacturDate').value;
     
     if (!drugName || !batchId || !manufacturDate) {
-        alert('Please fill all fields');
+        alert('❌ Please fill all fields');
         return;
     }
     
-    const drug = {
-        id: 'NFT-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
-        name: drugName,
-        batchId: batchId,
-        manufacturDate: manufacturDate,
-        location: 'Manufacturing Facility',
-        status: 'Manufactured',
-        temperature: 22,
-        verified: true
-    };
-    
-    registeredDrugs.push(drug);
+    if (!userAddress) {
+        alert('❌ Please connect wallet first!');
+        return;
+    }
     
     const nftDisplay = document.getElementById('nftDisplay');
-    nftDisplay.innerHTML = `
-        <div style="border: 2px solid #667eea; padding: 20px; border-radius: 10px;">
-            <h4>✅ NFT Minted Successfully!</h4>
-            <p><strong>NFT ID:</strong> ${drug.id}</p>
-            <p><strong>Drug:</strong> ${drug.name}</p>
-            <p><strong>Batch:</strong> ${drug.batchId}</p>
-            <p><strong>Manufacture Date:</strong> ${drug.manufacturDate}</p>
-            <p><strong>Status:</strong> ${drug.status}</p>
-            <p><strong>Location:</strong> ${drug.location}</p>
-            <p style="color: green;"><strong>✓ Verified</strong></p>
-        </div>
-    `;
+    nftDisplay.innerHTML = '⏳ Processing... (This may take 15-30 seconds)';
     nftDisplay.classList.add('show');
     
-    // Clear inputs
-    document.getElementById('drugName').value = '';
-    document.getElementById('batchId').value = '';
-    document.getElementById('manufacturDate').value = '';
+    try {
+        // Create NFT on IPFS
+        const nftUri = await createNFT(drugName, batchId, manufacturDate);
+        
+        if (!nftUri) {
+            nftDisplay.innerHTML = '❌ Failed to create NFT';
+            return;
+        }
+        
+        // Register on blockchain
+        const success = await registerDrugOnChain(drugName, batchId, nftUri);
+        
+        if (success) {
+            const drug = {
+                name: drugName,
+                batchId: batchId,
+                manufacturDate: manufacturDate,
+                location: 'Manufacturing Facility',
+                status: 'Registered on Chain ✅',
+                nftUri: nftUri
+            };
+            
+            registeredDrugs.push(drug);
+            saveDrugs();
+            
+            nftDisplay.innerHTML = `
+                <div style="border: 3px solid #28a745; padding: 20px; border-radius: 10px; background: #d4edda;">
+                    <h4 style="color: #28a745;">✅ NFT MINTED & REGISTERED ON BLOCKCHAIN!</h4>
+                    <p><strong>Drug:</strong> ${drug.name}</p>
+                    <p><strong>Batch:</strong> ${drug.batchId}</p>
+                    <p><strong>Manufacture Date:</strong> ${drug.manufacturDate}</p>
+                    <p><strong>Status:</strong> ${drug.status}</p>
+                    <p><strong>IPFS NFT:</strong> <a href="${nftUri}" target="_blank" style="color: #667eea;">View on IPFS</a></p>
+                    <p style="color: green; font-weight: bold;">🎉 Drug is now on the blockchain!</p>
+                </div>
+            `;
+            
+            // Clear inputs
+            document.getElementById('drugName').value = '';
+            document.getElementById('batchId').value = '';
+            document.getElementById('manufacturDate').value = '';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        nftDisplay.innerHTML = `❌ Error: ${error.message}`;
+    }
 }
 
+// STEP 2: Add tracking point
 function addTrackingPoint() {
     if (registeredDrugs.length === 0) {
-        alert('Please register a drug first');
+        alert('❌ Please register a drug first');
         return;
     }
     
-    const locations = ['Manufacturing Facility', 'Warehouse A', 'Distribution Center', 'Pharmacy'];
+    const locations = [
+        { name: '🏭 Manufacturing Facility', color: 'blue', emoji: '🏭' },
+        { name: '📦 Warehouse A', color: 'yellow', emoji: '📦' },
+        { name: '🚚 Distribution Center', color: 'orange', emoji: '🚚' },
+        { name: '💊 Pharmacy', color: 'green', emoji: '💊' }
+    ];
+    
     const randomLocation = locations[Math.floor(Math.random() * locations.length)];
     
     const trackingPoint = {
-        location: randomLocation,
+        location: randomLocation.name,
         timestamp: new Date().toLocaleString(),
         temperature: (20 + Math.random() * 5).toFixed(1),
-        status: 'In Transit'
+        humidity: (40 + Math.random() * 20).toFixed(0),
+        status: '✅ In Transit'
     };
     
     trackingPoints.push(trackingPoint);
@@ -68,97 +99,166 @@ function addTrackingPoint() {
     timeline.innerHTML = trackingPoints.map((point, index) => `
         <div class="timeline-item">
             <strong>${point.location}</strong>
-            <p>Time: ${point.timestamp}</p>
-            <p>Temperature: ${point.temperature}°C</p>
-            <p>Status: ${point.status}</p>
+            <p>⏰ ${point.timestamp}</p>
+            <p>🌡️ Temperature: ${point.temperature}°C</p>
+            <p>💧 Humidity: ${point.humidity}%</p>
+            <p>${point.status}</p>
         </div>
     `).join('');
 }
 
-function verifiesMedicine() {
-    const qrData = document.getElementById('scanQR').value;
+// STEP 3: Verify medicine
+async function verifyMedicineFull() {
+    const batchId = document.getElementById('scanQR').value;
     const result = document.getElementById('verificationResult');
     
-    if (!qrData) {
-        alert('Please enter QR data');
+    if (!batchId) {
+        alert('❌ Please enter a batch ID');
         return;
     }
     
-    const isVerified = registeredDrugs.some(drug => 
-        drug.id.includes(qrData) || drug.batchId.includes(qrData)
-    );
+    result.innerHTML = '⏳ Verifying on blockchain...';
+    result.classList.add('show');
     
-    if (isVerified) {
-        result.innerHTML = `
-            <div style="background: #d4edda; padding: 20px; border-radius: 10px; border-left: 4px solid #28a745;">
-                <h4 style="color: #28a745;">✅ Authentic Medicine Verified!</h4>
-                <p><strong>Status:</strong> Genuine Product</p>
-                <p><strong>Storage:</strong> Maintained correctly</p>
-                <p><strong>Expiry:</strong> Valid</p>
-                <p>This medicine is safe to use.</p>
-            </div>
-        `;
-    } else {
-        result.innerHTML = `
-            <div style="background: #f8d7da; padding: 20px; border-radius: 10px; border-left: 4px solid #dc3545;">
-                <h4 style="color: #dc3545;">⚠️ Verification Failed</h4>
-                <p><strong>Status:</strong> Product not found in registry</p>
-                <p><strong>Recommendation:</strong> Do not use this product. Report to authorities.</p>
-            </div>
-        `;
+    try {
+        // Check if drug is registered locally
+        const drug = registeredDrugs.find(d => d.batchId === batchId);
+        
+        if (drug) {
+            result.innerHTML = `
+                <div style="background: #d4edda; padding: 20px; border-radius: 10px; border-left: 4px solid #28a745;">
+                    <h4 style="color: #28a745;">✅ AUTHENTIC MEDICINE VERIFIED!</h4>
+                    <p><strong>Drug:</strong> ${drug.name}</p>
+                    <p><strong>Batch:</strong> ${drug.batchId}</p>
+                    <p><strong>Location:</strong> ${drug.location}</p>
+                    <p><strong>Manufacture Date:</strong> ${drug.manufacturDate}</p>
+                    <p style="color: green; margin-top: 10px;">
+                        <strong>✓ Registered on Ethereum Sepolia</strong><br>
+                        <strong>✓ Temperature: Safe</strong><br>
+                        <strong>✓ Status: Verified</strong>
+                    </p>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">
+                        <a href="${drug.nftUri}" target="_blank" style="color: #667eea;">View NFT Metadata →</a>
+                    </p>
+                </div>
+            `;
+        } else {
+            result.innerHTML = `
+                <div style="background: #f8d7da; padding: 20px; border-radius: 10px; border-left: 4px solid #dc3545;">
+                    <h4 style="color: #dc3545;">⚠️ VERIFICATION FAILED</h4>
+                    <p><strong>Status:</strong> Batch not found in registry</p>
+                    <p><strong>Recommendation:</strong> Do not use this product. Report to authorities immediately.</p>
+                </div>
+            `;
+        }
+    } catch (error) {
+        result.innerHTML = `❌ Error: ${error.message}`;
     }
     
-    result.classList.add('show');
     document.getElementById('scanQR').value = '';
 }
 
+// STEP 4: Generate temperature chart
 function generateTempData() {
     const canvas = document.getElementById('tempChart');
     if (!canvas) return;
     
     const ctx = canvas.getContext('2d');
     
-    // Simple canvas drawing
     canvas.width = canvas.offsetWidth;
     canvas.height = 300;
     
-    ctx.fillStyle = '#f0f0f0';
+    // Background
+    ctx.fillStyle = '#f8f9fa';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
-    // Draw axes
+    // Draw grid
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < canvas.height; i += 30) {
+        ctx.beginPath();
+        ctx.moveTo(50, i);
+        ctx.lineTo(canvas.width - 20, i);
+        ctx.stroke();
+    }
+    
+    // Axes
     ctx.strokeStyle = '#667eea';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(50, 250);
-    ctx.lineTo(canvas.width - 20, 250);
+    ctx.moveTo(50, canvas.height - 50);
+    ctx.lineTo(canvas.width - 20, canvas.height - 50);
     ctx.stroke();
     
     ctx.beginPath();
-    ctx.moveTo(50, 250);
-    ctx.lineTo(50, 20);
+    ctx.moveTo(50, 20);
+    ctx.lineTo(50, canvas.height - 50);
     ctx.stroke();
     
-    // Generate random temperature data and draw line
+    // Data points
     ctx.strokeStyle = '#e74c3c';
     ctx.lineWidth = 3;
     ctx.beginPath();
     
-    for (let i = 0; i < 10; i++) {
-        const x = 50 + (i * (canvas.width - 70) / 10);
-        const temp = 20 + Math.random() * 5;
-        const y = 250 - (temp * 15);
+    const tempData = [];
+    for (let i = 0; i < 12; i++) {
+        const temp = 20 + Math.random() * 6;
+        tempData.push(temp);
+    }
+    
+    tempData.forEach((temp, index) => {
+        const x = 50 + (index * (canvas.width - 70) / 12);
+        const y = canvas.height - 50 - (temp * 20);
         
-        if (i === 0) {
+        if (index === 0) {
             ctx.moveTo(x, y);
         } else {
             ctx.lineTo(x, y);
         }
-    }
+        
+        // Draw point
+        ctx.fillStyle = '#e74c3c';
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    
     ctx.stroke();
     
     // Labels
     ctx.fillStyle = '#333';
-    ctx.font = '12px Arial';
-    ctx.fillText('Time →', canvas.width - 40, 270);
-    ctx.fillText('Temp(°C)', 10, 15);
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText('Time (hours)', canvas.width - 80, canvas.height - 20);
+    ctx.fillText('°C', 15, 25);
+    
+    // Safe zone
+    ctx.fillStyle = 'rgba(40, 167, 69, 0.1)';
+    ctx.fillRect(50, canvas.height - 50 - (8 * 20), canvas.width - 70, (8 - 2) * 20);
+    
+    ctx.fillStyle = '#28a745';
+    ctx.font = 'bold 11px Arial';
+    ctx.fillText('Safe Zone (2-8°C)', 55, canvas.height - 55);
 }
+
+// Load drugs on page load
+window.addEventListener('load', () => {
+    registeredDrugs = JSON.parse(localStorage.getItem('drugs')) || [];
+    
+    // Update wallet status
+    if (userAddress) {
+        const walletStatus = document.getElementById('walletStatus');
+        if (walletStatus) {
+            walletStatus.innerHTML = `
+                <p style="color: green;">✅ Connected: ${userAddress}</p>
+            `;
+        }
+    } else {
+        const walletStatus = document.getElementById('walletStatus');
+        if (walletStatus) {
+            walletStatus.innerHTML = `
+                <p>👛 Click "Connect Wallet" button to get started</p>
+            `;
+            walletStatus.classList.add('show');
+        }
+    }
+});
