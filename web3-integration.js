@@ -2,7 +2,7 @@
  * PharmChain – Web3 Integration (Browser Safe)
  *************************************************/
 
-// 🚨 Absolute safety check
+// 🚨 Hard safety check
 if (typeof ethers === "undefined") {
     throw new Error("Ethers is not available in web3-integration.js");
 }
@@ -12,29 +12,26 @@ let signer;
 let userAddress;
 let contract;
 
-/**
- * Connect MetaMask Wallet
- */
-async function connectWallet() {
+/* =================================================
+   WALLET CONNECTION
+================================================= */
 
+async function connectWallet() {
     if (!window.ethereum) {
         alert("❌ MetaMask not detected. Please install MetaMask.");
         return false;
     }
 
     try {
-        // Request account access
         const accounts = await window.ethereum.request({
             method: "eth_requestAccounts"
         });
 
         userAddress = accounts[0];
 
-        // Create provider & signer
         provider = new ethers.providers.Web3Provider(window.ethereum);
         signer = provider.getSigner();
 
-        // Load smart contract
         contract = new ethers.Contract(
             DEPLOYED_CONTRACT.address,
             DEPLOYED_CONTRACT.abi,
@@ -55,9 +52,6 @@ async function connectWallet() {
     }
 }
 
-/**
- * Update top-right button
- */
 function updateWalletUI() {
     const walletBtn = document.getElementById("walletBtn");
     if (!walletBtn) return;
@@ -65,12 +59,8 @@ function updateWalletUI() {
     walletBtn.innerText =
         `✅ ${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
     walletBtn.disabled = true;
-    walletBtn.style.opacity = "1";
 }
 
-/**
- * Update demo section status
- */
 function updateWalletStatus() {
     const walletStatus = document.getElementById("walletStatus");
     if (!walletStatus) return;
@@ -83,9 +73,123 @@ function updateWalletStatus() {
     walletStatus.classList.add("show");
 }
 
-/**
- * Auto-reconnect if already authorized
- */
+/* =================================================
+   NFT CREATION (IPFS / PINATA)
+================================================= */
+
+async function createNFT(drugName, batchId, manufacturDate) {
+    try {
+        console.log("📦 Creating NFT metadata...");
+
+        const metadata = {
+            name: `${drugName} – Batch ${batchId}`,
+            description: "PharmChain Drug Passport NFT",
+            attributes: [
+                { trait_type: "Drug Name", value: drugName },
+                { trait_type: "Batch ID", value: batchId },
+                { trait_type: "Manufacture Date", value: manufacturDate },
+                { trait_type: "Network", value: "Ethereum Sepolia" }
+            ]
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(metadata)],
+            { type: "application/json" }
+        );
+
+        const formData = new FormData();
+        formData.append("file", blob);
+
+        const response = await fetch(
+            "https://api.pinata.cloud/pinning/pinFileToIPFS",
+            {
+                method: "POST",
+                headers: {
+                    "pinata_api_key": PINATA_API_KEY,
+                    "pinata_secret_api_key": PINATA_SECRET
+                },
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!result.IpfsHash) {
+            throw new Error("IPFS upload failed");
+        }
+
+        const ipfsUrl = `https://ipfs.io/ipfs/${result.IpfsHash}`;
+        console.log("✅ NFT created:", ipfsUrl);
+
+        return ipfsUrl;
+
+    } catch (error) {
+        console.error("❌ createNFT failed:", error);
+        alert("NFT creation failed. Check console.");
+        return null;
+    }
+}
+
+/* =================================================
+   BLOCKCHAIN WRITE
+================================================= */
+
+async function registerDrugOnChain(drugName, batchId, nftUri) {
+    if (!contract) {
+        alert("❌ Please connect wallet first");
+        return false;
+    }
+
+    try {
+        console.log("⛓️ Sending transaction...");
+
+        const tx = await contract.registerDrug(
+            drugName,
+            batchId,
+            nftUri
+        );
+
+        console.log("⏳ Tx hash:", tx.hash);
+        await tx.wait();
+
+        console.log("✅ Drug registered on blockchain");
+        return true;
+
+    } catch (error) {
+        console.error("❌ Blockchain write failed:", error);
+        alert("Blockchain transaction failed");
+        return false;
+    }
+}
+
+/* =================================================
+   BLOCKCHAIN READ (FREE)
+================================================= */
+
+async function getDrugFromChain(batchId) {
+    try {
+        const readProvider = new ethers.providers.JsonRpcProvider(
+            `https://eth-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}`
+        );
+
+        const readContract = new ethers.Contract(
+            DEPLOYED_CONTRACT.address,
+            DEPLOYED_CONTRACT.abi,
+            readProvider
+        );
+
+        return await readContract.getDrug(batchId);
+
+    } catch (error) {
+        console.error("❌ Read failed:", error);
+        return null;
+    }
+}
+
+/* =================================================
+   AUTO-RECONNECT
+================================================= */
+
 window.addEventListener("load", async () => {
     if (window.ethereum && window.ethereum.selectedAddress) {
         await connectWallet();
