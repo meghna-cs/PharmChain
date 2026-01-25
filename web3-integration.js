@@ -31,9 +31,21 @@ async function connectWallet() {
         
         console.log('✅ Connected:', userAddress);
         updateWalletUI();
+        
+        // Update wallet status in demo section
+        const walletStatus = document.getElementById('walletStatus');
+        if (walletStatus) {
+            walletStatus.innerHTML = `
+                <p style="color: green; font-weight: bold;">✅ Wallet Connected: ${userAddress.substring(0, 6)}...${userAddress.substring(38)}</p>
+                <p style="color: #666; font-size: 0.9rem;">You can now register drugs on the blockchain!</p>
+            `;
+            walletStatus.classList.add('show');
+        }
+        
         return true;
     } catch (error) {
         console.error('❌ Connection failed:', error);
+        alert('Connection failed: ' + error.message);
         return false;
     }
 }
@@ -44,6 +56,7 @@ function updateWalletUI() {
     if (walletBtn) {
         walletBtn.innerHTML = `✅ ${userAddress.substring(0, 6)}...${userAddress.substring(38)}`;
         walletBtn.disabled = true;
+        walletBtn.style.opacity = '1';
     }
 }
 
