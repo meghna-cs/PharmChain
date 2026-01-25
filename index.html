@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PharmChain - Pharmaceutical Supply Chain Integrity</title>
 
-    <link rel="stylesheet" href="./styles.css" />
+    <!-- Styles -->
+    <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 
+    <!-- ================= NAVBAR ================= -->
     <nav class="navbar">
         <div class="container">
             <h1 class="logo">💊 PharmChain</h1>
@@ -24,36 +26,137 @@
         </div>
     </nav>
 
+    <!-- ================= HERO ================= -->
     <section id="home" class="hero">
         <div class="container">
-            <h1>From Lab to Life - Every Pill, Verified on Chain</h1>
+            <h1>From Lab to Life – Every Pill, Verified on Chain</h1>
             <p>Eliminating counterfeit drugs with blockchain, IoT, and AI</p>
-            <button class="cta-btn" onclick="document.getElementById('demo').scrollIntoView()">Try Demo</button>
+            <button class="cta-btn"
+                onclick="document.getElementById('demo').scrollIntoView({ behavior: 'smooth' })">
+                Try Demo
+            </button>
         </div>
     </section>
 
-    <!-- rest of your sections remain unchanged -->
+    <!-- ================= PROBLEM ================= -->
+    <section id="problem" class="problem">
+        <div class="container">
+            <h2>The Problem</h2>
+            <div class="problem-grid">
+                <div class="card">
+                    <h3>💀 250,000+</h3>
+                    <p>Deaths yearly from fake medications</p>
+                </div>
+                <div class="card">
+                    <h3>10%</h3>
+                    <p>Counterfeit medicines in developing countries</p>
+                </div>
+                <div class="card">
+                    <h3>$200B</h3>
+                    <p>Lost annually to counterfeit drugs</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <!-- ================= SCRIPTS (ORDER MATTERS) ================= -->
+    <!-- ================= SOLUTION ================= -->
+    <section id="solution" class="solution">
+        <div class="container">
+            <h2>Our Solution</h2>
+            <div class="features">
+                <div class="feature">
+                    <h3>🔐 Smart Verification</h3>
+                    <p>Blockchain-based drug authenticity validation</p>
+                </div>
+                <div class="feature">
+                    <h3>🌡️ IoT Monitoring</h3>
+                    <p>Temperature & humidity tracking</p>
+                </div>
+                <div class="feature">
+                    <h3>🤖 AI Detection</h3>
+                    <p>Anomaly detection in supply chain</p>
+                </div>
+                <div class="feature">
+                    <h3>📱 Consumer App</h3>
+                    <p>QR-based medicine verification</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <!-- 1️⃣ Load ETHERS FIRST (blocking, global) -->
+    <!-- ================= DEMO ================= -->
+    <section id="demo" class="demo">
+        <div class="container">
+            <h2>🚀 Live Blockchain Demo</h2>
+
+            <div class="demo-section">
+                <h3>Step 1: Connect Wallet</h3>
+                <div id="walletStatus" class="show">
+                    👛 Click “Connect Wallet” to begin
+                </div>
+            </div>
+
+            <div class="demo-section">
+                <h3>Step 2: Register Drug Batch</h3>
+                <input type="text" id="drugName" placeholder="Drug Name">
+                <input type="text" id="batchId" placeholder="Batch ID">
+                <input type="date" id="manufacturDate">
+                <button class="btn-primary" onclick="registerDrugFull()">
+                    Register & Mint NFT
+                </button>
+                <div id="nftDisplay"></div>
+            </div>
+
+            <div class="demo-section">
+                <h3>Step 3: Track Supply Chain</h3>
+                <button class="btn-primary" onclick="addTrackingPoint()">
+                    Add Location Update
+                </button>
+                <div id="trackingTimeline"></div>
+            </div>
+
+            <div class="demo-section">
+                <h3>Step 4: Verify Medicine</h3>
+                <input type="text" id="scanQR" placeholder="Enter Batch ID">
+                <button class="btn-primary" onclick="verifyMedicineFull()">
+                    Verify
+                </button>
+                <div id="verificationResult"></div>
+            </div>
+
+            <div class="demo-section">
+                <h3>Step 5: Temperature Monitoring</h3>
+                <canvas id="tempChart" style="width:100%; height:300px;"></canvas>
+                <button class="btn-primary" onclick="generateTempData()">
+                    Simulate IoT Data
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+        <p>PharmChain © 2024 | Saving Lives Through Blockchain</p>
+    </footer>
+
+    <!-- ================= SCRIPTS (ORDER IS CRITICAL) ================= -->
+
+    <!-- 1️⃣ Ethers.js MUST load first -->
     <script src="https://unpkg.com/ethers@5.7.2/dist/ethers.umd.min.js"></script>
-
     <script>
-        // HARD FAIL if ethers did not load
         if (typeof window.ethers === "undefined") {
             alert("Fatal error: Ethers.js failed to load");
             throw new Error("Ethers.js not loaded");
         }
     </script>
 
-    <!-- 2️⃣ Config (NO ethers usage here) -->
+    <!-- 2️⃣ Config -->
     <script src="./web3-config.js"></script>
 
-    <!-- 3️⃣ Wallet + blockchain logic -->
+    <!-- 3️⃣ Blockchain logic -->
     <script src="./web3-integration.js"></script>
 
-    <!-- 4️⃣ UI / demo logic -->
+    <!-- 4️⃣ UI / Demo logic -->
     <script src="./script.js"></script>
 
 </body>
