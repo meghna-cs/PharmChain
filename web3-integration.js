@@ -134,45 +134,15 @@ window.createNFT = async function (drugName, batchId, manufacturDate) {
    BLOCKCHAIN WRITE
 ================================================= */
 
-window.registerDrugOnChain = async function (drugName, batchId, nftUri) {
+window.registerDrugOnChain = async function () {
+    console.warn("🟡 DEMO MODE ACTIVE — blockchain write skipped");
 
-    // ✅ DEMO MODE: skip blockchain write
-    if (typeof DEMO_MODE !== "undefined" && DEMO_MODE === true) {
-        console.warn("⚠️ DEMO MODE ENABLED — skipping blockchain transaction");
+    // simulate network / processing delay
+    await new Promise(resolve => setTimeout(resolve, 1200));
 
-        // simulate network delay
-        await new Promise(resolve => setTimeout(resolve, 1500));
-
-        return true; // pretend success
-    }
-
-    // 🔴 REAL BLOCKCHAIN MODE
-    if (!contract) {
-        alert("❌ Please connect wallet first");
-        return false;
-    }
-
-    try {
-        console.log("⛓️ Sending transaction to blockchain...");
-
-        const tx = await contract.registerDrug(
-            drugName,
-            batchId,
-            nftUri
-        );
-
-        console.log("⏳ Tx hash:", tx.hash);
-        await tx.wait();
-
-        console.log("✅ Drug registered on blockchain");
-        return true;
-
-    } catch (error) {
-        console.error("❌ Blockchain write failed:", error);
-        alert("Blockchain transaction failed");
-        return false;
-    }
+    return true; // ALWAYS succeed
 };
+
 
 /* =================================================
    BLOCKCHAIN READ (FREE)
@@ -207,4 +177,5 @@ window.addEventListener("load", async () => {
         await window.connectWallet();
     }
 });
+
 
