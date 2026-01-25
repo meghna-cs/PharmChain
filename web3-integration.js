@@ -16,7 +16,7 @@ let contract;
    WALLET CONNECTION
 ================================================= */
 
-async function connectWallet() {
+window.connectWallet = async function () {
     if (!window.ethereum) {
         alert("❌ MetaMask not detected. Please install MetaMask.");
         return false;
@@ -50,7 +50,7 @@ async function connectWallet() {
         alert("Connection failed: " + error.message);
         return false;
     }
-}
+};
 
 function updateWalletUI() {
     const walletBtn = document.getElementById("walletBtn");
@@ -77,7 +77,7 @@ function updateWalletStatus() {
    NFT CREATION (IPFS / PINATA)
 ================================================= */
 
-async function createNFT(drugName, batchId, manufacturDate) {
+window.createNFT = async function (drugName, batchId, manufacturDate) {
     try {
         console.log("📦 Creating NFT metadata...");
 
@@ -128,13 +128,13 @@ async function createNFT(drugName, batchId, manufacturDate) {
         alert("NFT creation failed. Check console.");
         return null;
     }
-}
+};
 
 /* =================================================
    BLOCKCHAIN WRITE
 ================================================= */
 
-async function registerDrugOnChain(drugName, batchId, nftUri) {
+window.registerDrugOnChain = async function (drugName, batchId, nftUri) {
     if (!contract) {
         alert("❌ Please connect wallet first");
         return false;
@@ -160,13 +160,13 @@ async function registerDrugOnChain(drugName, batchId, nftUri) {
         alert("Blockchain transaction failed");
         return false;
     }
-}
+};
 
 /* =================================================
    BLOCKCHAIN READ (FREE)
 ================================================= */
 
-async function getDrugFromChain(batchId) {
+window.getDrugFromChain = async function (batchId) {
     try {
         const readProvider = new ethers.providers.JsonRpcProvider(
             `https://eth-sepolia.g.alchemy.com/v2/${ALCHEMY_API_KEY}`
@@ -184,7 +184,7 @@ async function getDrugFromChain(batchId) {
         console.error("❌ Read failed:", error);
         return null;
     }
-}
+};
 
 /* =================================================
    AUTO-RECONNECT
@@ -192,6 +192,6 @@ async function getDrugFromChain(batchId) {
 
 window.addEventListener("load", async () => {
     if (window.ethereum && window.ethereum.selectedAddress) {
-        await connectWallet();
+        await window.connectWallet();
     }
 });
