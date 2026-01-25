@@ -67,7 +67,7 @@ function updateWalletStatus() {
 
     walletStatus.innerHTML = `
         <p style="color: green; font-weight: bold;">
-            ✅ Connected: ${userAddress}
+            ✅ Wallet Connected
         </p>
     `;
     walletStatus.classList.add("show");
@@ -177,5 +177,6 @@ window.addEventListener("load", async () => {
         await window.connectWallet();
     }
 });
+
 
 
