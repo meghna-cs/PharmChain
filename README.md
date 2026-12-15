@@ -165,7 +165,7 @@ GitHub Pages
 - [ ] Temperature monitoring integration
 - [ ] Multi-language support
 
-## 👥 Team - ArMe Sync
+## 👥 Team - Army Sync
 
 - **Meghna Dutta: Frontend** 
 - **Arghyadeep Bag: Blockchain**
